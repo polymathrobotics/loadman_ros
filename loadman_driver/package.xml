@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>loadman_driver</name>
+  <version>0.0.0</version>
+  <description>Driver for the Loadman scale: decodes its serial print from an Axiomatic AX142100A or raw serial data and publishes load and total</description>
+  <maintainer email="engineering@polymathrobotics.com">Polymath Robotics</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_auto</buildtool_depend>
+  <buildtool_depend>nodl_generator_cpp</buildtool_depend>
+  <buildtool_depend>rclcpp_lifecycle_components</buildtool_depend>
+
+  <depend>axiomatic_adapter</depend>
+  <depend>diagnostic_msgs</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <depend>std_msgs</depend>
+
+  <test_depend>ament_nodl</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>catch2</test_depend>
+
+  <doc_depend>nodl_docgen</doc_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
