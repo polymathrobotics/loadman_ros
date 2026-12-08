@@ -5,8 +5,9 @@
 #include <string>
 #include <vector>
 
-#include "loadman_driver/loadman_driver.hpp"
 #include <catch2/catch_all.hpp>
+
+#include "loadman_driver/loadman_driver.hpp"
 
 using polymath::loadman_driver::PrintParser;
 using polymath::loadman_driver::Reading;

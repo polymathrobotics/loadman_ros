@@ -11,10 +11,10 @@
 
 #include "axiomatic_adapter/axiomatic_adapter.hpp"
 #include "axiomatic_adapter/axiomatic_model.hpp"
-#include "loadman_driver/loadman_driver.hpp"
-#include "loadman_driver/loadman_driver_node_base.hpp"
 #include "diagnostic_msgs/msg/diagnostic_array.hpp"
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
+#include "loadman_driver/loadman_driver.hpp"
+#include "loadman_driver/loadman_driver_node_base.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_components/register_node_macro.hpp"
 #include "std_msgs/msg/float64.hpp"
