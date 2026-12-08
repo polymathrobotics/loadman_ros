@@ -13,42 +13,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - ros: jazzy
-          - ros: lyrical
+        ros: [jazzy, lyrical]
     name: ROS 2 ${{ matrix.ros }}
     container:
-      image: ros:${{ matrix.ros }}-ros-base
-    env:
-      ROS_DISTRO: ${{ matrix.ros }}
-    defaults:
-      run:
-        shell: bash
-        working-directory: ros_ws
+      image: polymathrobotics/ros:${{ matrix.ros }}-builder-ubuntu
     steps:
-      # This repository is one of the workspace's sources, beside the dependencies repos.yaml imports
       - uses: actions/checkout@v4
+      - uses: ros-tooling/action-ros-ci@v0.4
         with:
-          path: ros_ws/src/loadman_ros
-      - name: Import dependencies
-        run: vcs import src < src/loadman_ros/repos.yaml
-      - name: Install system dependencies
-        run: |
-          apt-get update
-          rosdep update
-          rosdep install --from-paths src --ignore-src -r -y
-      - name: Build
-        run: |
-          source /opt/ros/${ROS_DISTRO}/setup.bash
-          colcon build --packages-up-to loadman_driver --event-handlers console_cohesion+
-      - name: Test
-        run: |
-          source /opt/ros/${ROS_DISTRO}/setup.bash
-          source install/setup.bash
-          colcon test --packages-select loadman_driver --event-handlers console_cohesion+
-          colcon test-result --verbose
+          target-ros2-distro: ${{ matrix.ros }}
+          import-token: ${{ secrets.GITHUB_TOKEN }}
+          vcs-repo-file-url: repos.yaml
+          package-name: loadman_driver
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: colcon-logs-${{ matrix.ros }}
           path: ros_ws/log
