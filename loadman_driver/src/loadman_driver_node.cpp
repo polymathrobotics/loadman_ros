@@ -38,19 +38,19 @@ public:
 
   CallbackReturn handle_configure(const rclcpp_lifecycle::State & /*previous_state*/) override
   {
-    const auto p = params();
-    if (SOURCE_TCP != p->source) {
+    const auto node_params = params();
+    if (SOURCE_TCP != node_params->source) {
       return CallbackReturn::SUCCESS;
     }
-    std::unique_ptr<const polymath::can::AxiomaticModel> model = polymath::can::makeModel(p->model);
+    std::unique_ptr<const polymath::can::AxiomaticModel> model = polymath::can::makeModel(node_params->model);
     if (!model->supportsRawData()) {
       RCLCPP_ERROR(
-        get_logger(), "Model %s does not forward serial data, so there is nothing to read", p->model.c_str());
+        get_logger(), "Model %s does not forward serial data, so there is nothing to read", node_params->model.c_str());
       return CallbackReturn::FAILURE;
     }
     adapter_ = std::make_unique<polymath::can::AxiomaticAdapter>(
-      p->ip_address,
-      std::to_string(p->port),
+      node_params->ip_address,
+      std::to_string(node_params->port),
       [](std::unique_ptr<const polymath::socketcan::CanFrame> /*frame*/) {},
       [this](polymath::can::AxiomaticAdapter::socket_error_string_t error) { onError(error); },
       polymath::can::AxiomaticAdapter::DEFAULT_SOCKET_RECEIVE_TIMEOUT_MS,
@@ -58,7 +58,11 @@ public:
       std::move(model),
       [this](std::vector<uint8_t> data) { handleRawData(data); });
     if (!adapter_->openSocket()) {
-      RCLCPP_ERROR(get_logger(), "Could not connect to %s:%s", p->ip_address.c_str(), std::to_string(p->port).c_str());
+      RCLCPP_ERROR(
+        get_logger(),
+        "Could not connect to %s:%s",
+        node_params->ip_address.c_str(),
+        std::to_string(node_params->port).c_str());
       adapter_.reset();
       return CallbackReturn::FAILURE;
     }
