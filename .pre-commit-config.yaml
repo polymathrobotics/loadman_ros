@@ -1,7 +1,7 @@
 ---
 
 repos:
-  - repo: git@github.com:polymathrobotics/polymath_code_standard.git
+  - repo: https://github.com/polymathrobotics/polymath_code_standard
     rev: v2.9.0
     hooks:
       - id: polymath-general
