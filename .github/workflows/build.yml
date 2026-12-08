@@ -21,17 +21,34 @@ jobs:
       image: ros:${{ matrix.ros }}-ros-base
     env:
       ROS_DISTRO: ${{ matrix.ros }}
-      PIP_BREAK_SYSTEM_PACKAGES: 1
+    defaults:
+      run:
+        shell: bash
+        working-directory: ros_ws
     steps:
+      # This repository is one of the workspace's sources, beside the dependencies repos.yaml imports
       - uses: actions/checkout@v4
-      - name: Import dependencies
-        run: |
-          mkdir -p ros_ws/src
-          vcs import ros_ws/src < repos.yaml
-      - uses: ros-tooling/action-ros-ci@v0.4
         with:
-          target-ros2-distro: ${{ matrix.ros }}
+          path: ros_ws/src/loadman_ros
+      - name: Import dependencies
+        run: vcs import src < src/loadman_ros/repos.yaml
+      - name: Install system dependencies
+        run: |
+          apt-get update
+          rosdep update
+          rosdep install --from-paths src --ignore-src -r -y
+      - name: Build
+        run: |
+          source /opt/ros/${ROS_DISTRO}/setup.bash
+          colcon build --packages-up-to loadman_driver --event-handlers console_cohesion+
+      - name: Test
+        run: |
+          source /opt/ros/${ROS_DISTRO}/setup.bash
+          source install/setup.bash
+          colcon test --packages-select loadman_driver --event-handlers console_cohesion+
+          colcon test-result --verbose
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: colcon-logs-${{ matrix.ros }}
           path: ros_ws/log
