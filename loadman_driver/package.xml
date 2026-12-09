@@ -10,7 +10,6 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
   <buildtool_depend>ament_cmake_auto</buildtool_depend>
   <buildtool_depend>nodl_generator_cpp</buildtool_depend>
-  <buildtool_depend>rclcpp_lifecycle_components</buildtool_depend>
 
   <depend>axiomatic_adapter</depend>
   <depend>diagnostic_msgs</depend>

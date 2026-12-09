@@ -42,10 +42,18 @@ target_link_libraries(${PROJECT_NAME}_nodelib
     loadman_driver_node_base
 )
 
-rclcpp_lifecycle_components_register_node(${PROJECT_NAME}_nodelib
-  PLUGIN "polymath::loadman_driver::LoadmanDriverNode"
-  EXECUTABLE loadman_driver_node
+rclcpp_components_register_nodes(${PROJECT_NAME}_nodelib "polymath::loadman_driver::LoadmanDriverNode")
+
+add_executable(loadman_driver_node src/main.cpp)
+target_link_libraries(loadman_driver_node
+  PRIVATE
+    axiomatic_adapter::axiomatic_adapter
+    ${PROJECT_NAME}
+    loadman_driver_node_base
+    rclcpp::rclcpp
+    rclcpp_lifecycle::rclcpp_lifecycle
 )
+install(TARGETS loadman_driver_node DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   ament_auto_find_test_dependencies()
