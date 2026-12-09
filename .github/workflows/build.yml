@@ -15,6 +15,9 @@ jobs:
       matrix:
         ros: [jazzy, lyrical]
     name: ROS 2 ${{ matrix.ros }}
+    env:
+      # NoDL conformance reads QoS history and depth from the graph, which FastDDS does not report
+      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
     container:
       image: polymathrobotics/ros:${{ matrix.ros }}-builder-ubuntu
     steps:
