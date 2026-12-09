@@ -3,7 +3,7 @@ repositories:
   nodl:
     type: git
     url: https://github.com/ros-tooling/nodl.git
-    version: bf89240dc7311f5a4e2ebf205b263b7406371365
+    version: 5894435c8cc1695fe1342d0dd62530cde5faeb83
   socketcan_adapter:
     type: git
     url: https://github.com/polymathrobotics/socketcan_adapter.git
