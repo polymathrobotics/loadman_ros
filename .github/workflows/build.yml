@@ -1,0 +1,36 @@
+---
+
+name: Build and test
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  build_and_test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ros: [jazzy, lyrical]
+    name: ROS 2 ${{ matrix.ros }}
+    env:
+      # NoDL conformance reads QoS history and depth from the graph, which FastDDS does not report
+      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+    container:
+      image: polymathrobotics/ros:${{ matrix.ros }}-builder-ubuntu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ros-tooling/action-ros-ci@v0.4
+        with:
+          target-ros2-distro: ${{ matrix.ros }}
+          import-token: ${{ secrets.GITHUB_TOKEN }}
+          vcs-repo-file-url: repos.yaml
+          package-name: loadman_driver
+          # The builder image does not ship colcon-coveragepy-result or lcov
+          coverage-result: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: colcon-logs-${{ matrix.ros }}
+          path: ros_ws/log

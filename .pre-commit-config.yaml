@@ -1,0 +1,18 @@
+---
+
+repos:
+  - repo: https://github.com/polymathrobotics/polymath_code_standard
+    rev: v2.9.0
+    hooks:
+      - id: polymath-general
+      - id: polymath-copyright
+        args: [--license, proprietary, --copyright-org, 'Polymath Robotics, Inc.']
+      - id: polymath-cpp
+      - id: polymath-ros
+      - id: polymath-cmake
+      - id: polymath-markdown
+      - id: polymath-prose
+      - id: polymath-xml
+      - id: polymath-yaml
+      - id: polymath-toml
+      - id: polymath-json

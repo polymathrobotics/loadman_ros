@@ -1,0 +1,3 @@
+# Copyright (c) 2026-present Polymath Robotics, Inc. All rights reserved
+# Proprietary. Any unauthorized copying, distribution, or modification of this software is strictly prohibited.
+extensions = ['nodl_docgen']

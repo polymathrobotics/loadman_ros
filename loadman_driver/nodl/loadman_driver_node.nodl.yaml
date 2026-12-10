@@ -1,0 +1,101 @@
+---
+nodl_version: 2
+description: >-
+  Decodes the serial print of a Loadman scale and publishes its load and total.
+  The print comes from an Axiomatic AX142100A that the node connects to itself, or from raw bytes on a topic.
+  Publishes a diagnostic status that goes to WARN when readings stop arriving.
+
+codegen:
+  cpp:
+    role: NODE
+    namespace: polymath::loadman_driver
+
+include:
+  - ref: nodl://nodl_common_interfaces/lifecycle_node
+
+parameters:
+  source:
+    type: string
+    default_value: tcp
+    description: >-
+      Where the serial stream comes from.
+      tcp connects to the AX142100A at ip_address and port, which only one client can do at a time.
+      topic reads raw_data, such as from axiomatic_adapter_ros, which owns the connection.
+    read_only: true
+    validation:
+      one_of<>: [[tcp, topic]]
+  ip_address:
+    type: string
+    default_value: 192.168.1.20
+    description: IP address of the AX142100A, used when source is tcp.
+    read_only: true
+    validation:
+      not_empty<>: []
+  port:
+    type: int
+    default_value: 4000
+    description: TCP port of the AX142100A serial channel, used when source is tcp.
+    read_only: true
+    validation:
+      bounds<>: [1, 65535]
+  model:
+    type: string
+    default_value: ax142100a
+    description: Axiomatic converter model, as accepted by axiomatic_adapter, used when source is tcp.
+    read_only: true
+    validation:
+      one_of<>: [[ax140900, ax142100a]]
+  diagnostic_name:
+    type: string
+    default_value: loadman
+    description: Name of the scale's status in the diagnostics it publishes.
+    read_only: true
+    validation:
+      not_empty<>: []
+  stale_timeout_s:
+    type: double
+    default_value: 2.5
+    description: Seconds without a reading, since the last one or since activation, after which the diagnostic status is WARN instead of OK.
+    read_only: true
+    validation:
+      gt<>: [0.0]
+
+publishers:
+  - name: load
+    type: std_msgs/msg/Float64
+    description: Load of the latest print in kilograms, published while the node is active.
+    qos:
+      history: KEEP_LAST
+      depth: 10
+      reliability: BEST_EFFORT
+      durability: VOLATILE
+  - name: total
+    type: std_msgs/msg/Float64
+    description: Total of the latest print in kilograms, published with its load while the node is active.
+    qos:
+      history: KEEP_LAST
+      depth: 10
+      reliability: BEST_EFFORT
+      durability: VOLATILE
+  - name: /diagnostics
+    type: diagnostic_msgs/msg/DiagnosticArray
+    description: >-
+      Status of the scale, published every half stale_timeout_s while the node is active.
+      OK while readings arrive, WARN when none has arrived within stale_timeout_s.
+    qos:
+      history: KEEP_LAST
+      depth: 10
+      reliability: RELIABLE
+      durability: VOLATILE
+
+subscriptions:
+  - name: raw_data
+    type: std_msgs/msg/UInt8MultiArray
+    description: >-
+      The scale's serial stream, such as the raw_data of axiomatic_adapter_ros, read when source is topic.
+      A message can split a print anywhere.
+    qos:
+      history: KEEP_LAST
+      depth: 100
+      reliability: RELIABLE
+      durability: VOLATILE
