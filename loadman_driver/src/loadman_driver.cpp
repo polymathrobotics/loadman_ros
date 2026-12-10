@@ -21,7 +21,7 @@ static constexpr double LB_TO_KG = 0.45359237;
 static constexpr double KG_DECIMAL_SCALE = 1000.0;  // 3 decimals, the gram
 
 /// Returns, in kilograms, the value of a line of the form `<keyword> <integer> <unit>`
-std::optional<double> parseKg(const std::string & line, const std::string & keyword)
+std::optional<double> parseMeasurement(const std::string & line, const std::string & keyword)
 {
   std::istringstream stream(line);
   std::string word;
@@ -52,9 +52,9 @@ std::vector<Reading> PrintParser::parse(const std::vector<uint8_t> & data)
       continue;
     }
     // the form feed and carriage return are whitespace to the stream extraction
-    if (const auto load = parseKg(line_, LOAD_KEYWORD)) {
+    if (const auto load = parseMeasurement(line_, LOAD_KEYWORD)) {
       load_ = load;
-    } else if (const auto total = parseKg(line_, TOTAL_KEYWORD); total && load_) {
+    } else if (const auto total = parseMeasurement(line_, TOTAL_KEYWORD); total && load_) {
       readings.push_back({*load_, *total});
       load_.reset();
     }
