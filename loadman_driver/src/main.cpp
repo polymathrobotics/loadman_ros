@@ -19,7 +19,9 @@ int main(int argc, char * argv[])
     RCLCPP_WARN(node->get_logger(), "Configuring failed, so the node stays unconfigured");
   }
 
-  rclcpp::spin(node->get_node_base_interface());
+  rclcpp::executors::EventsCBGExecutor executor(rclcpp::ExecutorOptions(), 1);
+  executor.add_node(node->get_node_base_interface());
+  executor.spin();
   rclcpp::shutdown();
   return 0;
 }
